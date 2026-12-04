@@ -1,10 +1,204 @@
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    const $ = id => document.getElementById(id);
+
+    let csrfToken = "";
+    let resetToken = "";
+
+    const authScreen = $("authScreen");
+    const appShell = $("appShell");
+    const authMessage = $("authMessage");
+
+    async function refreshCsrf() {
+        const response = await fetch("/api/csrf");
+
+        if (!response.ok) {
+            throw new Error("Não foi possível iniciar a sessão.");
+        }
+
+        const data = await response.json();
+        csrfToken = data.csrf_token;
+    }
+
+    async function api(url, body = {}) {
+        const response = await fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-Token": csrfToken
+            },
+            body: JSON.stringify(body)
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Ocorreu um erro.");
+        }
+
+        return data;
+    }
+
+    function message(text, success = false) {
+        authMessage.textContent = text;
+        authMessage.className =
+            "auth-message " + (success ? "success" : "error");
+    }
+
+    function clearMessage() {
+        authMessage.textContent = "";
+        authMessage.className = "auth-message";
+    }
+
+    function showForm(id) {
+        document.querySelectorAll(".auth-form").forEach(form => {
+            form.classList.add("hidden");
+        });
+
+        $(id).classList.remove("hidden");
+        clearMessage();
+    }
+
+    $("showRegister").onclick = () => showForm("registerForm");
+    $("showLogin").onclick = () => showForm("loginForm");
+    $("backLogin").onclick = () => showForm("loginForm");
+    $("showForgot").onclick = () => showForm("forgotForm");
+
+    function openDashboard(user) {
+        authScreen.classList.add("hidden");
+        appShell.classList.remove("hidden");
+
+        $("welcomeName").textContent = user.name;
+        $("userAvatar").textContent =
+            user.name.charAt(0).toUpperCase();
+
+        $("profileAvatar").textContent =
+            user.name.charAt(0).toUpperCase();
+
+        $("profileName").textContent = user.name;
+        $("profileEmail").textContent = user.email;
+
+        navigate("dashboard");
+    }
+
+    function showLoginScreen() {
+        appShell.classList.add("hidden");
+        authScreen.classList.remove("hidden");
+        showForm("loginForm");
+    }
+
+    async function checkLogin() {
+        try {
+            const response = await fetch("/api/me", {
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                showLoginScreen();
+                return;
+            }
+
+            const user = await response.json();
+            openDashboard(user);
+
+        } catch (error) {
+            showLoginScreen();
+        }
+    }
+
+    $("registerButton").onclick = async () => {
+        try {
+            const button = $("registerButton");
+            button.disabled = true;
+
+            const data = await api("/api/register", {
+                name: $("registerName").value,
+                email: $("registerEmail").value,
+                password: $("registerPassword").value
+            });
+
+            message(data.message, true);
+            await refreshCsrf();
+            await checkLogin();
+
+        } catch (error) {
+            message(error.message);
+        } finally {
+            $("registerButton").disabled = false;
+        }
+    };
+
+    $("loginButton").onclick = async () => {
+        try {
+            $("loginButton").disabled = true;
+
+            await api("/api/login", {
+                email: $("loginEmail").value,
+                password: $("loginPassword").value
+            });
+
+            await refreshCsrf();
+            await checkLogin();
+
+        } catch (error) {
+            message(error.message);
+        } finally {
+            $("loginButton").disabled = false;
+        }
+    };
+
+    $("forgotButton").onclick = async () => {
+        try {
+            $("forgotButton").disabled = true;
+
+            const data = await api("/api/forgot-password", {
+                email: $("forgotEmail").value
+            });
+
+            message(data.message, true);
+
+        } catch (error) {
+            message(error.message);
+        } finally {
+            $("forgotButton").disabled = false;
+        }
+    };
+
+    $("resetButton").onclick = async () => {
+        try {
+            $("resetButton").disabled = true;
+
+            const data = await api("/api/reset-password", {
+                token: resetToken,
+                password: $("newPassword").value
+            });
+
+            message(data.message, true);
+            $("newPassword").value = "";
+
+            setTimeout(() => showLoginScreen(), 1800);
+
+        } catch (error) {
+            message(error.message);
+        } finally {
+            $("resetButton").disabled = false;
+        }
+    };
+
+    $("logoutButton").onclick = async () => {
+        try {
+            await api("/api/logout");
+            await refreshCsrf();
+            showLoginScreen();
+        } catch (error) {
+            alert(error.message);
+        }
+    };
+
     const pages = document.querySelectorAll(".page");
     const navItems = document.querySelectorAll(".nav-item");
-    const pageName = document.getElementById("pageName");
-    const sidebar = document.getElementById("sidebar");
-    const menuToggle = document.getElementById("menuToggle");
+    const sidebar = $("sidebar");
 
     const names = {
         dashboard: "Dashboard",
@@ -16,7 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     function navigate(page) {
-        if (!document.getElementById(page)) return;
+        if (!$(page)) return;
 
         pages.forEach(item => {
             item.classList.toggle("active", item.id === page);
@@ -29,82 +223,41 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         });
 
-        pageName.textContent = names[page] || "Dashboard";
-
+        $("pageName").textContent = names[page];
         sidebar.classList.remove("open");
+
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     navItems.forEach(item => {
-        item.addEventListener("click", () => {
-            navigate(item.dataset.page);
-        });
+        item.onclick = () => navigate(item.dataset.page);
     });
 
     document.querySelectorAll("[data-go]").forEach(button => {
-        button.addEventListener("click", () => {
-            navigate(button.dataset.go);
-        });
+        button.onclick = () => navigate(button.dataset.go);
     });
 
-    menuToggle.addEventListener("click", () => {
+    $("menuToggle").onclick = () => {
         sidebar.classList.toggle("open");
-    });
+    };
 
     document.querySelectorAll("[data-plan]").forEach(button => {
-        button.addEventListener("click", () => {
-            const plan = button.dataset.plan;
-
+        button.onclick = () => {
             alert(
-                "Plano " + plan +
-                "\n\nA contratação será habilitada " +
-                "quando o sistema de pagamentos estiver integrado."
+                "Plano " + button.dataset.plan +
+                "\n\nA contratação será liberada após a integração de pagamentos."
             );
-        });
+        };
     });
 
-    async function loadDashboard() {
-        try {
-            const response = await fetch("/api/dashboard");
+    await refreshCsrf();
 
-            if (!response.ok) {
-                throw new Error("Falha ao consultar dashboard");
-            }
+    const params = new URLSearchParams(window.location.search);
+    resetToken = params.get("reset_token") || "";
 
-            const data = await response.json();
-
-            document.getElementById("totalBots").textContent =
-                data.bots_total;
-
-            document.getElementById("onlineBots").textContent =
-                data.bots_online;
-
-            document.getElementById("offlineBots").textContent =
-                data.bots_offline;
-
-        } catch (error) {
-            console.error("Erro no dashboard:", error);
-        }
+    if (resetToken) {
+        showForm("resetForm");
+    } else {
+        await checkLogin();
     }
-
-    async function checkSystem() {
-        try {
-            const response = await fetch("/api/health");
-
-            if (!response.ok) {
-                throw new Error("Sistema indisponível");
-            }
-
-            const data = await response.json();
-            console.log("MTZ CLOUD:", data);
-
-        } catch (error) {
-            console.error("Erro ao verificar sistema:", error);
-        }
-    }
-
-    loadDashboard();
-    checkSystem();
-
-    console.log("MTZ CLOUD inicializado.");
 });
