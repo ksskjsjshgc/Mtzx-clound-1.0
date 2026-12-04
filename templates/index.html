@@ -3,14 +3,91 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b0812">
     <title>MTZ CLOUD</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
-<div class="app">
+<div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <div class="brand-icon">✦</div>
+            <h1>MTZ CLOUD</h1>
+            <p>BOT HOSTING PLATFORM</p>
+        </div>
+
+        <div id="loginForm" class="auth-form">
+            <h2>Bem-vindo de volta</h2>
+            <p>Acesse sua conta para continuar.</p>
+
+            <label>E-mail</label>
+            <input id="loginEmail" type="email" placeholder="seu@email.com">
+
+            <label>Senha</label>
+            <input id="loginPassword" type="password" placeholder="Sua senha">
+
+            <button class="auth-button" id="loginButton">Entrar na conta</button>
+
+            <button class="text-button" id="showForgot">
+                Esqueci minha senha
+            </button>
+
+            <div class="auth-footer">
+                Não tem uma conta?
+                <button class="text-button" id="showRegister">Criar conta</button>
+            </div>
+        </div>
+
+        <div id="registerForm" class="auth-form hidden">
+            <h2>Criar sua conta</h2>
+            <p>Comece a utilizar o MTZ CLOUD.</p>
+
+            <label>Nome completo</label>
+            <input id="registerName" type="text" maxlength="80" placeholder="Seu nome">
+
+            <label>E-mail</label>
+            <input id="registerEmail" type="email" placeholder="seu@email.com">
+
+            <label>Senha</label>
+            <input id="registerPassword" type="password" maxlength="128" placeholder="Mínimo de 10 caracteres">
+
+            <button class="auth-button" id="registerButton">Criar minha conta</button>
+
+            <div class="auth-footer">
+                Já possui conta?
+                <button class="text-button" id="showLogin">Fazer login</button>
+            </div>
+        </div>
+
+        <div id="forgotForm" class="auth-form hidden">
+            <h2>Recuperar senha</h2>
+            <p>Informe o e-mail associado à sua conta.</p>
+
+            <label>E-mail</label>
+            <input id="forgotEmail" type="email" placeholder="seu@email.com">
+
+            <button class="auth-button" id="forgotButton">Enviar instruções</button>
+
+            <button class="text-button" id="backLogin">Voltar ao login</button>
+        </div>
+
+        <div id="resetForm" class="auth-form hidden">
+            <h2>Nova senha</h2>
+            <p>Crie uma nova senha para sua conta.</p>
+
+            <label>Nova senha</label>
+            <input id="newPassword" type="password" maxlength="128" placeholder="Mínimo de 10 caracteres">
+
+            <button class="auth-button" id="resetButton">Alterar senha</button>
+        </div>
+
+        <div class="auth-message" id="authMessage"></div>
+    </div>
+</div>
+
+<div class="app hidden" id="appShell">
 
     <aside class="sidebar" id="sidebar">
         <div class="brand">
@@ -24,29 +101,17 @@
         <div class="menu-label">MENU PRINCIPAL</div>
 
         <nav>
-            <button class="nav-item active" data-page="dashboard">
-                ◈ <span>Dashboard</span>
-            </button>
-            <button class="nav-item" data-page="hosting">
-                ◉ <span>Minhas hospedagens</span>
-            </button>
-            <button class="nav-item" data-page="plans">
-                ◇ <span>Planos disponíveis</span>
-            </button>
-            <button class="nav-item" data-page="subscription">
-                ▣ <span>Minha assinatura</span>
-            </button>
+            <button class="nav-item active" data-page="dashboard">◈ Dashboard</button>
+            <button class="nav-item" data-page="hosting">◉ Minhas hospedagens</button>
+            <button class="nav-item" data-page="plans">◇ Planos disponíveis</button>
+            <button class="nav-item" data-page="subscription">▣ Minha assinatura</button>
         </nav>
 
         <div class="menu-label">CONTA</div>
 
         <nav>
-            <button class="nav-item" data-page="profile">
-                ◎ <span>Meu perfil</span>
-            </button>
-            <button class="nav-item" data-page="support">
-                ? <span>Suporte</span>
-            </button>
+            <button class="nav-item" data-page="profile">◎ Meu perfil</button>
+            <button class="nav-item" data-page="support">? Suporte</button>
         </nav>
 
         <div class="sidebar-bottom">
@@ -57,68 +122,60 @@
                     <small>Interface disponível</small>
                 </div>
             </div>
-            <small class="version">MTZ CLOUD v1.0</small>
+            <button id="logoutButton" class="logout-button">↪ Sair da conta</button>
+            <small class="version">MTZ CLOUD v2.0</small>
         </div>
     </aside>
 
     <main class="main">
-
         <header class="topbar">
             <button class="menu-toggle" id="menuToggle">☰</button>
-            <div class="breadcrumb">MTZ CLOUD <span>/</span> <b id="pageName">Dashboard</b></div>
-            <div class="user-avatar">M</div>
+            <div class="breadcrumb">MTZ CLOUD / <b id="pageName">Dashboard</b></div>
+            <div class="user-avatar" id="userAvatar">M</div>
         </header>
 
         <div class="content">
 
-            <!-- DASHBOARD -->
             <section class="page active" id="dashboard">
                 <div class="welcome">
                     <div>
                         <span class="eyebrow">CONTROL CENTER</span>
-                        <h1>Dashboard</h1>
+                        <h1>Olá, <span id="welcomeName">Cliente</span>!</h1>
                         <p>Bem-vindo ao seu painel de hospedagem.</p>
                     </div>
-                    <div class="system-badge">
-                        <span class="dot"></span> SISTEMA ONLINE
-                    </div>
+                    <div class="system-badge"><span class="dot"></span> SISTEMA ONLINE</div>
                 </div>
 
                 <div class="stats">
                     <div class="stat-card">
                         <div class="stat-icon">◉</div>
                         <span>Bots hospedados</span>
-                        <h2 id="totalBots">0</h2>
+                        <h2>0</h2>
                         <small>Total de hospedagens</small>
                     </div>
-
                     <div class="stat-card">
                         <div class="stat-icon green">✓</div>
                         <span>Bots online</span>
-                        <h2 id="onlineBots">0</h2>
+                        <h2>0</h2>
                         <small>Em execução</small>
                     </div>
-
                     <div class="stat-card">
                         <div class="stat-icon orange">◷</div>
                         <span>Bots offline</span>
-                        <h2 id="offlineBots">0</h2>
+                        <h2>0</h2>
                         <small>Parados</small>
                     </div>
-
                     <div class="stat-card">
                         <div class="stat-icon purple">◇</div>
                         <span>Meu plano</span>
                         <h2 class="plan-stat">FREE</h2>
-                        <small>Modo demonstração</small>
+                        <small>Sem assinatura</small>
                     </div>
                 </div>
 
                 <div class="section-heading">
-                    <div>
-                        <h2>Acesso rápido</h2>
-                        <p>Gerencie sua conta pelo painel.</p>
-                    </div>
+                    <h2>Acesso rápido</h2>
+                    <p>Gerencie sua conta pelo painel.</p>
                 </div>
 
                 <div class="quick-grid">
@@ -127,13 +184,11 @@
                         <strong>Hospedagens</strong>
                         <small>Gerenciar meus bots</small>
                     </button>
-
                     <button class="quick-card" data-go="plans">
                         <span class="quick-icon">◇</span>
                         <strong>Ver planos</strong>
                         <small>Conhecer vantagens</small>
                     </button>
-
                     <button class="quick-card" data-go="subscription">
                         <span class="quick-icon">▣</span>
                         <strong>Assinatura</strong>
@@ -145,12 +200,11 @@
                     <span>✦</span>
                     <div>
                         <strong>Infraestrutura em preparação</strong>
-                        <p>O painel está em modo demonstração. A conexão com a VPS será adicionada em uma próxima etapa.</p>
+                        <p>O painel está em modo demonstração. A VPS será conectada futuramente.</p>
                     </div>
                 </div>
             </section>
 
-            <!-- HOSPEDAGENS -->
             <section class="page" id="hosting">
                 <div class="welcome">
                     <div>
@@ -159,16 +213,13 @@
                         <p>Gerencie seus projetos Python e Node.js.</p>
                     </div>
                 </div>
-
                 <div class="empty-state">
                     <div class="empty-icon">◉</div>
                     <h2>Nenhuma hospedagem encontrada</h2>
-                    <p>Quando o sistema de hospedagem estiver conectado, você poderá enviar seus bots aqui.</p>
-                    <span class="coming-soon">UPLOAD DISPONÍVEL EM BREVE</span>
+                    <p>O sistema de upload será ativado em uma próxima etapa.</p>
                 </div>
             </section>
 
-            <!-- PLANOS -->
             <section class="page" id="plans">
                 <div class="welcome">
                     <div>
@@ -189,13 +240,12 @@
                             <li>20% CPU</li>
                             <li>Python e Node.js</li>
                             <li>Console e logs</li>
-                            <li>Reinicialização automática</li>
                         </ul>
                         <button class="plan-button" data-plan="BASIC">Selecionar plano</button>
                     </article>
 
                     <article class="plan-card featured">
-                        <span class="popular">MAIS POPULAR</span>
+                        <span class="popular">POPULAR</span>
                         <span class="plan-label">INTERMEDIÁRIO</span>
                         <h2>PREMIUM</h2>
                         <div class="price">R$ 19,99 <small>/mês</small></div>
@@ -203,9 +253,7 @@
                             <li>3 bots hospedados</li>
                             <li>2 GB RAM compartilhada</li>
                             <li>50% CPU</li>
-                            <li>Python e Node.js</li>
                             <li>Backups automáticos</li>
-                            <li>Logs em tempo real</li>
                             <li>Suporte prioritário</li>
                         </ul>
                         <button class="plan-button primary" data-plan="PREMIUM">Selecionar plano</button>
@@ -219,38 +267,30 @@
                             <li>7 bots hospedados</li>
                             <li>4 GB RAM compartilhada</li>
                             <li>100% CPU</li>
-                            <li>Python e Node.js</li>
-                            <li>Backups automáticos</li>
                             <li>Monitoramento avançado</li>
-                            <li>Prioridade de recursos</li>
                             <li>Suporte prioritário</li>
                         </ul>
                         <button class="plan-button" data-plan="ELITE">Selecionar plano</button>
                     </article>
                 </div>
-
-                <p class="disclaimer">Os planos são apresentados para demonstração. A contratação será ativada quando o sistema de pagamentos estiver integrado.</p>
             </section>
 
-            <!-- ASSINATURA -->
             <section class="page" id="subscription">
                 <div class="welcome">
                     <div>
                         <span class="eyebrow">MY SUBSCRIPTION</span>
                         <h1>Minha assinatura</h1>
-                        <p>Consulte seu plano e seus benefícios.</p>
+                        <p>Consulte seus benefícios.</p>
                     </div>
                 </div>
-
                 <div class="empty-state">
                     <div class="empty-icon">▣</div>
                     <h2>Você ainda não possui assinatura</h2>
-                    <p>Escolha um dos nossos planos para conhecer os recursos disponíveis.</p>
-                    <button class="plan-button primary" data-go="plans">Conhecer planos</button>
+                    <p>Conheça nossos planos disponíveis.</p>
+                    <button class="plan-button primary" data-go="plans">Ver planos</button>
                 </div>
             </section>
 
-            <!-- PERFIL -->
             <section class="page" id="profile">
                 <div class="welcome">
                     <div>
@@ -259,14 +299,14 @@
                         <p>Informações da sua conta.</p>
                     </div>
                 </div>
-                <div class="empty-state">
-                    <div class="empty-icon">◎</div>
-                    <h2>Área de perfil</h2>
-                    <p>O cadastro e o gerenciamento de usuários serão implementados na próxima etapa.</p>
+                <div class="profile-card">
+                    <div class="profile-avatar" id="profileAvatar">M</div>
+                    <h2 id="profileName">Cliente</h2>
+                    <p id="profileEmail">cliente@email.com</p>
+                    <span>Conta MTZ CLOUD</span>
                 </div>
             </section>
 
-            <!-- SUPORTE -->
             <section class="page" id="support">
                 <div class="welcome">
                     <div>
@@ -278,15 +318,14 @@
                 <div class="empty-state">
                     <div class="empty-icon">?</div>
                     <h2>Central de suporte</h2>
-                    <p>O sistema de atendimento será integrado futuramente.</p>
+                    <p>Atendimento será integrado futuramente.</p>
                 </div>
             </section>
 
             <footer>
                 <strong>✦ MTZ CLOUD</strong>
-                <span>© 2026 MTZ CLOUD. Todos os direitos reservados.</span>
+                <span>© 2026 MTZ CLOUD</span>
             </footer>
-
         </div>
     </main>
 </div>
